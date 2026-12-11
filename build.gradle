@@ -1,18 +1,30 @@
 plugins {
-	id 'fabric-loom' version '1.18.4'
-	id 'ploceus' version '1.18.3'
+	id 'fabric-loom' apply false
+	id 'net.fabricmc.fabric-loom' apply false
+	id 'ploceus' version '1.18.3' apply false
 }
+
+apply plugin: (project.minecraft_version.startsWith('26.') ? 'net.fabricmc.fabric-loom' : 'fabric-loom')
 
 base.archivesName = project.archives_base_name
 version = "${project.mod_version}+mc${project.minecraft_version}"
 
-ploceus.setIntermediaryGeneration(2)
+if (project.minecraft_version == '1.8.9') {
+	apply plugin: 'ploceus'
+	ploceus.setIntermediaryGeneration(2)
+}
 
 configurations.configureEach {
 	exclude group: 'org.lwjgl.lwjgl'
+	// Build-only workaround if the JetBrains Skiko repository is unreachable.
+	if (providers.gradleProperty('skipSkiko').map { it.toBoolean() }.getOrElse(false)) {
+		exclude group: 'org.jetbrains.skiko'
+	}
 }
 
 repositories {
+	maven { url = 'https://maven.terraformersmc.com/releases'; content { includeGroup 'com.terraformersmc' } }
+	maven { url = 'https://central.sonatype.com/repository/maven-snapshots'; content { includeGroup 'net.kyori' } }
 	maven { url = 'https://repo.polyfrost.org/releases' }
 
 	exclusiveContent {
@@ -33,13 +45,30 @@ repositories {
 	}
 }
 
+def baseTarget = project.minecraft_version in ['26.1.1', '26.1.2'] ? '26.1' : project.minecraft_version
+def polyplusTargets = [
+    '1.8.9': 'd4Dw8VOl', '1.21.1': 'rYrpbMLE', '1.21.4': 'UK1HJ0J5',
+    '1.21.5': 'inshkgRl', '1.21.8': 'QxmueR8o', '1.21.10': 'dxRDhNwc',
+    '1.21.11': 'Yqh8FqzU', '26.1': 'INdGFvbT', '26.2': 'KIoWDh8a',
+    '26.3': 'QfEuJFbm', '26.4': 'rzGjvN9x'
+]
+if (!polyplusTargets.containsKey(baseTarget)) {
+    throw new GradleException("Unsupported Minecraft version: ${project.minecraft_version}")
+}
+def polyplusArtifact = polyplusTargets[baseTarget]
+def oneconfigVersion = baseTarget == '26.4' ? '1.11.2' : project.oneconfig_version
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings ploceus.featherMappings(project.feather_build)
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	modImplementation "org.polyfrost.oneconfig:${project.minecraft_version}-ornithe:${project.oneconfig_version}"
+	if (project.minecraft_version == '1.8.9') {
+		mappings ploceus.featherMappings(project.feather_build)
+	} else if (!project.minecraft_version.startsWith('26.')) {
+		mappings loom.officialMojangMappings()
+	}
+	add(baseTarget.startsWith('26.') ? 'implementation' : 'modImplementation', "net.fabricmc:fabric-loader:${project.loader_version}")
+	add(baseTarget.startsWith('26.') ? 'implementation' : 'modImplementation', "org.polyfrost.oneconfig:${baseTarget}-${baseTarget == '1.8.9' ? 'ornithe' : 'fabric'}:${oneconfigVersion}")
 	// unremapped on purpose: PolyPlus is built with a newer Loom, and the mixins only touch its own (unobfuscated) classes
-	compileOnly("maven.modrinth:polyplus:${project.polyplus_version}") {
+	compileOnly("maven.modrinth:polyplus:${polyplusArtifact}") {
 		transitive = false
 	}
 }
@@ -50,8 +79,10 @@ loom {
 
 processResources {
 	def version = project.version.toString()
+	def minecraftVersion = project.minecraft_version.toString()
 	inputs.property 'version', version
+	inputs.property 'minecraft_version', minecraftVersion
 	filesMatching('fabric.mod.json') {
-		expand version: version
+		expand version: version, minecraft_version: minecraftVersion
 	}
 }

@@ -1,25 +1,17 @@
 # Cosmetics Unlocker
 
-![Powered by OneConfig](https://polyfrost.org/media/branding/badges/badge_1.svg)
+A client-side addon for [PolyPlus](https://github.com/Polyfrost/PolyPlus) that makes cosmetics and emotes available locally. Other players do not see unlocked items, and unlocked items are not sent to the PolyPlus server.
 
-A lightweight Ornithe 1.8.9 addon for [PolyPlus](https://github.com/Polyfrost/PolyPlus) (OneClient) which unlocks every cosmetic and emote.
+Unlocked cosmetics can be equipped in the wardrobe and persist between sessions. Emotes play locally from the emote wheel. Your choices are stored in `config/cosmeticsunlocker-equipped.properties`.
 
-This mod is client-side only: nobody else sees what you unlock, and nothing about unlocked items is sent to the PolyPlus server.
+## Installation
 
-## Features:
+Download the jar matching your Minecraft version from [Releases](https://github.com/liwwyy/CosmeticsUnlocker/releases), and install it alongside PolyPlus, OneConfig and the appropriate loader: Ornithe for 1.8.9, or Fabric for the modern versions. PolyPlus must be installed; no specific PolyPlus version is required by this mod. Compatibility patches may be needed when PolyPlus changes.
 
-### Wardrobe:
-- Every cosmetic and emote in the PolyPlus catalog shows as owned and can be equipped
-- Unlocked cosmetics are worn locally and stay equipped across restarts
-- Cosmetics you really own still equip through the server as normal, so other players keep seeing them
-- Unequipping an unlocked cosmetic brings back whatever you had equipped on the server in that slot
+Build targets: 1.8.9; 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11; 26.1, 26.1.1, 26.1.2, 26.2, 26.3, and 26.4. These targets have been compiled; in-game compatibility has not been verified for all versions. Java 25 is required by the current builds.
 
-### Emotes:
-- Unlocked emotes play from the emote wheel, locally
+## Building and releases
 
+See [BUILDING.md](BUILDING.md) for build instructions. GitHub Actions builds each target on pushes to `main`; pushing a tag beginning with `v` builds every target and publishes the jars as a GitHub release after all builds succeed. Set `mod_version` in `gradle.properties` before tagging a release.
 
-Your unlocked choices are kept in `config/cosmeticsunlocker-equipped.properties`.
-
-Built for PolyPlus 2.5.0.
-
-Not affiliated with or endorsed by Polyfrost.
+Authors: Directives and liwwyy. This project is not affiliated with or endorsed by Polyfrost.

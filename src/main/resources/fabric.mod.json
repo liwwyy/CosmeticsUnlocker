@@ -5,10 +5,11 @@
 	"name": "Cosmetics Unlocker",
 	"description": "Unlocks every PolyPlus cosmetic and emote client-side.",
 	"authors": [
-		"Directives"
+		"Directives",
+		"liwwyy"
 	],
 	"contact": {
-		"sources": "https://github.com/DirectivesMods/CosmeticsUnlocker"
+		"sources": "https://github.com/liwwyy/CosmeticsUnlocker"
 	},
 	"icon": "assets/cosmeticsunlocker/icon.png",
 	"environment": "client",
@@ -22,8 +23,8 @@
 	],
 	"depends": {
 		"fabricloader": ">=0.19.5",
-		"minecraft": "1.8.9",
+		"minecraft": "${minecraft_version}",
 		"oneconfigv1": ">=1.5.0",
-		"polyplus": ">=2.5.0"
+		"polyplus": "*"
 	}
 }
